@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-vue/tailwind.css';
+@import '@fontsource-variable/public-sans';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-shell-muted: var(--shell-muted);
+  --color-panel: var(--panel);
+  --color-sale: var(--sale);
+  --color-sale-tint: var(--sale-tint);
+  --color-refund: var(--refund);
+  --color-refund-tint: var(--refund-tint);
+  --color-net-tint: var(--net-tint);
+  --color-ink-green: var(--ink-green);
+  --color-ink-blue: var(--ink-blue);
+  --color-ink-teal: var(--ink-teal);
+  --color-ink-plum: var(--ink-plum);
+  --font-sans: 'Public Sans Variable', sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(0.975 0.008 165);
+  --foreground: oklch(0.24 0.03 175);
+  --card: oklch(0.996 0.002 165);
+  --card-foreground: oklch(0.24 0.03 175);
+  --popover: oklch(0.996 0.002 165);
+  --popover-foreground: oklch(0.24 0.03 175);
+  --primary: oklch(0.38 0.075 168);
+  --primary-foreground: oklch(0.985 0.01 165);
+  --secondary: oklch(0.93 0.02 165);
+  --secondary-foreground: oklch(0.28 0.04 172);
+  --muted: oklch(0.945 0.013 165);
+  --muted-foreground: oklch(0.47 0.03 172);
+  --accent: oklch(0.93 0.02 165);
+  --accent-foreground: oklch(0.28 0.04 172);
+  --destructive: oklch(0.5 0.19 22);
+  --border: oklch(0.87 0.018 165);
+  --input: oklch(0.77 0.025 168);
+  --ring: oklch(0.5 0.09 168);
+  --radius: 0.5rem;
+  --shell: oklch(0.29 0.06 168);
+  --shell-foreground: oklch(0.97 0.015 165);
+  --shell-muted: oklch(0.83 0.04 165);
+  --panel: oklch(0.945 0.017 165);
+  --sale: oklch(0.42 0.16 285);
+  --sale-tint: oklch(0.955 0.018 285);
+  --refund: oklch(0.5 0.19 22);
+  --refund-tint: oklch(0.96 0.018 20);
+  --net-tint: oklch(0.94 0.03 165);
+  --ink-green: oklch(0.42 0.1 160);
+  --ink-blue: oklch(0.44 0.13 250);
+  --ink-teal: oklch(0.45 0.08 205);
+  --ink-plum: oklch(0.42 0.12 325);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+:root {
+  accent-color: var(--primary);
+  caret-color: var(--primary);
+  scrollbar-color: var(--input) transparent;
+}
+
+/* Entry-stamp press: used once, when a ticket is saved. */
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.7);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+@utility stamp-pressed {
+  transform: rotate(-9deg);
+  animation: stamp-press 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
