@@ -1,70 +1,81 @@
 import { describe, expect, it } from 'vitest'
-import { validateTicket } from '@/schemas/ticket.schema'
-import type { Ticket } from '@/types/models/ticket.model'
+import { validateSale } from '@/schemas/sale.schema'
+import type { Sale } from '@/types/models/sale.model'
 import { getPeriodRange } from '@/utils/date'
-import { formatAmount } from '@/utils/money'
-import { buildRows, createDefaultFilters, filterTickets, sumTickets, toCsv } from '@/utils/report'
-import { createSampleTickets } from '@/utils/sample-tickets'
+import {
+  buildRows,
+  createDefaultFilters,
+  filterSales,
+  getCities,
+  searchSales,
+  sortRows,
+  sumSales,
+} from '@/utils/report'
 
-const base: Ticket = {
+const riyadh: Sale = {
   id: 'a',
-  number: '065-2400000001',
-  status: 'sale',
-  issueDate: '2026-11-10',
-  travelDate: '2026-11-20',
-  airline: 'SV',
-  source: 'BAH',
-  destination: 'RUH',
-  client: 'Walk-in customer',
-  supplier: 'BSP',
-  staff: 'Noor A.',
-  costCentre: 'Online',
-  department: 'Ticketing',
-  customerCategory: 'Retail',
-  tickets: 3,
-  pax: 2,
-  currency: 'SAR',
-  price: 997,
-  cost: 498.5,
+  date: '2026-11-10',
+  country: 'Saudi Arabia',
+  city: 'Riyadh',
+  tickets: 5,
+  ticketsRefunded: 1,
+  pax: 6,
+  paxRefunded: 2,
+  sales: 900,
+  refunds: 150,
 }
-const refund: Ticket = { ...base, id: 'b', status: 'refund', tickets: 1, pax: 1, price: 99.7 }
-const dubai: Ticket = { ...base, id: 'c', destination: 'DXB', issueDate: '2026-12-01' }
+const later: Sale = { ...riyadh, id: 'b', date: '2026-12-01' }
+const jeddah: Sale = { ...riyadh, id: 'c', city: 'Jeddah', tickets: 20 }
 const filters = { ...createDefaultFilters(), from: '2026-11-01', to: '2026-11-30' }
 
 describe('report', () => {
-  it('nets refunds against sales in the report currency', () => {
-    const totals = sumTickets([base, refund], filters)
-    expect(totals.sale).toEqual({ tickets: 3, pax: 2, amount: 100 })
-    expect(totals.refund.tickets).toBe(-1)
-    expect(totals.net.tickets).toBe(2)
-    expect(totals.net.amount).toBeCloseTo(90)
+  it('adds up entries of the same city into one row', () => {
+    const rows = buildRows([riyadh, later, jeddah])
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toEqual({
+      key: 'Saudi Arabia/Riyadh',
+      label: 'Riyadh',
+      hint: 'Saudi Arabia',
+      tickets: 10,
+      ticketsRefunded: 2,
+      pax: 12,
+      paxRefunded: 4,
+      sales: 1800,
+      refunds: 300,
+      net: 1500,
+    })
   })
 
-  it('filters by date range, status and destination country', () => {
-    const all = [base, refund, dubai]
-    expect(filterTickets(all, { filters }).map(({ id }) => id)).toEqual(['a', 'b'])
-    const saudi = { ...filters, to: '2026-12-31', destinationCountries: ['Saudi Arabia'] }
-    expect(filterTickets(all, { filters: saudi })).toHaveLength(2)
-    expect(filterTickets(all, { filters: saudi, ignore: 'destinationCountries' })).toHaveLength(3)
-    expect(filterTickets(all, { filters: { ...saudi, statuses: ['refund'] } })).toHaveLength(1)
+  it('filters by date, country and city', () => {
+    const all = [riyadh, later, jeddah]
+    expect(filterSales(all, filters)).toEqual([riyadh, jeddah])
+    expect(filterSales(all, { ...filters, countries: ['Saudi Arabia'] })).toHaveLength(2)
+    expect(filterSales(all, { ...filters, cities: ['Jeddah'] })).toEqual([jeddah])
   })
 
-  it('keeps group rows equal to the grand total for every grouping', () => {
-    const tickets = createSampleTickets(new Date(2026, 11, 23))
-    for (const groupBy of ['destination', 'country', 'airline', 'client', 'staff'] as const) {
-      const rows = buildRows(tickets, { ...filters, groupBy })
-      const total = sumTickets(tickets, filters).net
-      expect(rows.reduce((sum, row) => sum + row.net.tickets, 0)).toBe(total.tickets)
-      expect(rows.reduce((sum, row) => sum + row.net.amount, 0)).toBeCloseTo(total.amount)
-    }
+  it('finds cities where every typed word matches', () => {
+    expect(searchSales([riyadh, jeddah], 'saudi jed')).toEqual([jeddah])
+    expect(searchSales([riyadh, jeddah], '  ')).toHaveLength(2)
   })
 
-  it('escapes quotes and formulas in CSV', () => {
-    expect(toCsv([['=1+1', 'a"b', -5]])).toBe(`"'=1+1","a""b","-5"`)
+  it('lists entered cities once, by country', () => {
+    const cities = getCities([riyadh, later, jeddah], ['Saudi Arabia'])
+    expect(cities).toEqual(['Jeddah', 'Riyadh'])
+    expect(getCities([riyadh], ['Kuwait'])).toEqual([])
   })
 
-  it('never prints negative zero', () => {
-    expect(formatAmount(-0.0001, 'BHD')).toBe('0.000')
+  it('sorts by number and name', () => {
+    const rows = buildRows([later, jeddah])
+    const getOrder = (key: 'tickets' | 'label') =>
+      sortRows(rows, { key, isDescending: true }).map((row) => row.label)
+    expect(getOrder('tickets')).toEqual(['Jeddah', 'Riyadh'])
+    expect(getOrder('label')).toEqual(['Riyadh', 'Jeddah'])
+  })
+
+  it('keeps the rows equal to the total', () => {
+    const sales = [riyadh, later, jeddah]
+    const net = buildRows(sales).reduce((sum, row) => sum + row.net, 0)
+    expect(net).toBe(sumSales(sales).net)
   })
 
   it('handles last month across a year boundary', () => {
@@ -75,20 +86,22 @@ describe('report', () => {
   })
 })
 
-describe('ticket form', () => {
-  const form = { ...base, number: '2400000001' }
+describe('sales form', () => {
+  const form = { ...riyadh }
 
-  it('rejects a second sale but accepts a refund of the same ticket', () => {
-    expect(validateTicket(form, { existing: [base] }).number).toBeTruthy()
-    expect(validateTicket({ ...form, status: 'refund' }, { existing: [base] })).toEqual({})
-    expect(validateTicket(form, { existing: [base], id: 'a' })).toEqual({})
+  it('accepts empty numbers, and a refund without a sale', () => {
+    expect(validateSale({ ...form, paxRefunded: '', sales: '', refunds: '' })).toEqual({})
+    expect(validateSale({ ...form, tickets: '', ticketsRefunded: 2 })).toEqual({})
   })
 
-  it('rejects same airport, reversed dates and empty amounts', () => {
-    const errors = validateTicket(
-      { ...form, destination: 'BAH', travelDate: '2026-11-01', price: '', cost: '' },
-      { existing: [] },
-    )
-    expect(Object.keys(errors).sort()).toEqual(['cost', 'destination', 'price', 'travelDate'])
+  it('rejects a missing city, no tickets, and bad numbers', () => {
+    expect(
+      Object.keys(validateSale({ ...form, city: '', tickets: 0, ticketsRefunded: '' })),
+    ).toEqual(['city', 'tickets'])
+    expect(Object.keys(validateSale({ ...form, tickets: 1.5, pax: -1, sales: -5 }))).toEqual([
+      'tickets',
+      'pax',
+      'sales',
+    ])
   })
 })

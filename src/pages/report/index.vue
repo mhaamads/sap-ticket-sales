@@ -1,134 +1,90 @@
 <template>
-  <div class="mx-auto grid max-w-[1600px] xl:grid-cols-[21rem_minmax(0,1fr)] print:block">
-    <aside
-      v-if="isWide"
-      aria-label="Filters"
-      class="sticky top-0 h-dvh overflow-y-auto border-e bg-panel px-5 py-6 print:hidden"
-    >
-      <ReportFilterPanel />
-    </aside>
+  <div class="p-3 print:p-0">
+    <div class="mb-5 flex flex-wrap items-center gap-3 pt-1 lg:gap-5">
+      <h1 class="text-xl font-medium">Ticket sales</h1>
+      <Button
+        type="button"
+        variant="outline"
+        class="ms-auto print:hidden"
+        @click="handlePricesClick"
+      >
+        <component :is="store.showPrices ? EyeOff : Eye" />
+        {{ store.showPrices ? 'Hide prices' : 'Show prices' }}
+      </Button>
+    </div>
 
-    <div class="flex min-w-0 flex-col gap-5 px-4 py-6 lg:px-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h1 class="text-2xl font-bold tracking-tight text-balance">{{ title }}</h1>
-        <ReportToolbar class="max-sm:w-full" />
+    <div class="flex flex-col gap-4 rounded-2xl bg-card p-3 md:p-4 print:p-0">
+      <div
+        class="grid grid-cols-2 gap-2 max-md:[&_button]:px-2 md:flex md:flex-wrap md:items-center print:hidden"
+      >
+        <SearchInput
+          v-model="store.search"
+          label="Search by city or country…"
+          class="max-md:col-span-2 md:max-w-87.5 md:flex-1"
+        />
+        <FiltersDrawer />
+        <SortMenu />
       </div>
-
-      <CountryStamps />
-
-      <div class="flex flex-wrap items-center gap-3">
-        <SheetRoot v-if="!isWide">
-          <SheetTrigger as-child>
-            <Button type="button" class="print:hidden max-sm:w-full">
-              <SlidersHorizontal /> {{ filterButtonText }}
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            side="left"
-            class="gap-0 bg-panel data-[side=left]:w-full data-[side=left]:sm:max-w-sm"
-          >
-            <SheetHeader class="border-b">
-              <SheetTitle>Filters</SheetTitle>
-              <SheetDescription class="sr-only">
-                The report updates as you change these.
-              </SheetDescription>
-            </SheetHeader>
-            <div class="flex-1 overflow-y-auto p-4"><ReportFilterPanel /></div>
-            <SheetFooter class="flex-row border-t">
-              <Button
-                type="button"
-                variant="outline"
-                class="flex-1 bg-card"
-                @click="handleResetClick"
-              >
-                Reset
-              </Button>
-              <SheetClose as-child>
-                <Button type="button" class="flex-1"
-                  >Show {{ store.matches.length }} records</Button
-                >
-              </SheetClose>
-            </SheetFooter>
-          </SheetContent>
-        </SheetRoot>
-        <ActiveFilters />
-      </div>
+      <ActiveFilters />
 
       <div
         v-if="!store.rows.length"
-        class="flex flex-col items-start gap-4 rounded-lg border border-dashed border-input px-6 py-12"
+        class="flex flex-col items-center gap-4 rounded-lg border px-6 py-16 text-center"
       >
         <div>
-          <h2 class="text-lg font-bold">{{ emptyState.title }}</h2>
-          <p class="mt-1 max-w-prose text-muted-foreground">{{ emptyState.text }}</p>
+          <h2 class="font-medium">{{ emptyState.title }}</h2>
+          <p class="mt-1 max-w-prose text-sm text-muted-foreground">{{ emptyState.text }}</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <Button type="button" @click="handleEmptyClick">{{ emptyState.action }}</Button>
-          <Button as-child variant="outline">
-            <RouterLink :to="{ name: ROUTE.TICKET_CREATE.NAME }">Add a ticket</RouterLink>
-          </Button>
-        </div>
+        <Button type="button" variant="outline" @click="handleEmptyClick">
+          {{ emptyState.action }}
+        </Button>
       </div>
-      <ReportTable v-else-if="isTable" />
-      <ReportCards v-else />
+      <template v-else>
+        <ReportTable v-if="isTable" :rows="visibleRows" />
+        <ReportCards v-else :rows="visibleRows" />
+        <ReportPagination />
+      </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { SlidersHorizontal } from '@lucide/vue'
+import { Eye, EyeOff } from '@lucide/vue'
+import SearchInput from '@/components/inputs/SearchInput.vue'
 import ActiveFilters from '@/components/pages/report/ActiveFilters.vue'
-import CountryStamps from '@/components/pages/report/CountryStamps.vue'
+import FiltersDrawer from '@/components/pages/report/FiltersDrawer.vue'
 import ReportCards from '@/components/pages/report/ReportCards.vue'
-import ReportFilterPanel from '@/components/pages/report/ReportFilterPanel.vue'
+import ReportPagination from '@/components/pages/report/ReportPagination.vue'
 import ReportTable from '@/components/pages/report/ReportTable.vue'
-import ReportToolbar from '@/components/pages/report/ReportToolbar.vue'
+import SortMenu from '@/components/pages/report/SortMenu.vue'
 import { Button } from '@/components/ui/button'
-import {
-  Sheet as SheetRoot,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
-import { ROUTE } from '@/router/routes'
 
 const store = useReportStore()
-const ticketsStore = useTicketsStore()
-const { groupLabel } = useReportColumns()
-const isWide = useMediaQuery('(min-width: 1280px)')
-const isTable = useMediaQuery('(min-width: 900px), print')
+const salesStore = useSalesStore()
+const isWide = useMediaQuery('(min-width: 1024px)')
+const isPrinting = useMediaQuery('print')
 
-const title = computed(() => `Tickets sold by ${groupLabel.value.toLowerCase()}`)
-const filterButtonText = computed(() =>
-  store.chips.length ? `Filters (${store.chips.length})` : 'Filters',
-)
-const hasTickets = computed(() => ticketsStore.tickets.length > 0)
+const isTable = computed(() => isPrinting.value || isWide.value)
+// Paper has no page buttons, so a printout lists every row.
+const visibleRows = computed(() => (isPrinting.value ? store.rows : store.pagedRows))
+const hasSales = computed(() => salesStore.sales.length > 0)
 const emptyState = computed(() =>
-  hasTickets.value
+  hasSales.value
     ? {
-        title: 'No tickets match these filters',
-        text: 'Widen the dates, include more record types, or remove a filter above.',
-        action: 'Reset filters',
+        title: 'No sales match these filters',
+        text: 'Widen the dates, or clear the search and filters.',
+        action: 'Clear all',
       }
     : {
-        title: 'No tickets yet',
-        text: 'Add the first ticket, or bring back the sample data to explore the report.',
-        action: 'Restore sample data',
+        title: 'No sales yet',
+        text: 'Add the first sales to see them here.',
+        action: 'Add sales',
       },
 )
 
-const handleResetClick = () => store.resetFilters()
+const handlePricesClick = () => store.togglePrices()
 const handleEmptyClick = () => {
-  if (hasTickets.value) store.resetFilters()
-  else ticketsStore.resetToSample()
+  if (hasSales.value) store.resetFilters()
+  else salesStore.isFormOpen = true
 }
-
-// The marker belongs to one visit; coming back later should show a plain report.
-onBeforeUnmount(() => {
-  store.highlightedId = ''
-})
 </script>

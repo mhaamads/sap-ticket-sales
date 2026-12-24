@@ -1,34 +1,18 @@
 <template>
-  <table class="w-full text-sm tabular-nums">
-    <thead>
-      <tr class="text-xs" :class="isInverted ? 'text-shell-muted' : 'text-muted-foreground'">
-        <td />
-        <th
-          v-for="metric in metrics"
-          :key="metric.key"
-          scope="col"
-          class="py-1 text-end font-medium"
-        >
-          {{ metric.label }}
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="side in SIDES" :key="side.key" :class="{ 'font-bold': side.key === 'net' }">
-        <th scope="row" class="py-1 text-start font-semibold" :class="{ [side.text]: !isInverted }">
-          {{ side.label }}
-        </th>
-        <td v-for="metric in metrics" :key="metric.key" class="py-1 text-end">
-          {{ formatCell(totals[side.key], metric.key) }}
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs tabular-nums">
+    <div v-for="column in COLUMNS" :key="column.key">
+      <dt class="text-muted-foreground">{{ column.label }}</dt>
+      <dd class="mt-0.5 text-sm" :class="{ 'font-medium': column.key === 'net' }">
+        {{ formatCell(totals, column) }}
+      </dd>
+    </div>
+  </dl>
 </template>
 
 <script setup lang="ts">
-import type { SideTotals } from '@/types/models/report.model'
+import type { Totals } from '@/types/models/report.model'
 
-defineProps<{ totals: SideTotals; isInverted?: boolean }>()
-const { SIDES, metrics, formatCell } = useReportColumns()
+defineProps<{ totals: Totals }>()
+
+const { COLUMNS, formatCell } = useReportColumns()
 </script>

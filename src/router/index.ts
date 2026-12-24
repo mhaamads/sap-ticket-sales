@@ -5,11 +5,6 @@ import { routes } from '@/router/routes'
 export const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior: (_to, _from, savedPosition) => {
-    const highlighted = document.querySelector('[data-highlighted-ticket]')
-    if (highlighted) return { el: highlighted, top: 160 }
-    return savedPosition ?? { top: 0 }
-  },
 })
 
 router.afterEach((to) => {

@@ -1,7 +1,7 @@
 # Ticket sales
 
-Design-review prototype: a destination-wise report of airline ticket sales and refunds, plus a form to add tickets.
-There is no backend and no login. Records and filters live in your browser's localStorage, and all sample data is invented.
+Design-review prototype: a report of airline ticket sales and refunds by city, plus a popup to add numbers.
+There is no backend and no login. Records and filters live in your browser's localStorage.
 
 ```bash
 npm install
@@ -9,3 +9,6 @@ npm run dev
 ```
 
 `npm test`, `npm run lint` and `npm run build` run the checks. A push to `main` deploys to GitHub Pages.
+
+City lists (`public/cities`) come from [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+via the `all-the-cities` 3.1.0 package. They hold places with about 1,000 people or more; some spellings were simplified.

@@ -1,6 +1,11 @@
 <template>
   <Select v-model="model">
-    <SelectTrigger :id="id" class="w-full border-input bg-card" :aria-label="label">
+    <SelectTrigger
+      :id="id"
+      v-bind="$attrs"
+      :class="cn('w-full', $attrs.class as string)"
+      :aria-label="label"
+    >
       <SelectValue :placeholder="placeholder" />
     </SelectTrigger>
     <SelectContent>
@@ -19,6 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
+
+defineOptions({ inheritAttrs: false })
 
 defineProps<{
   id?: string
