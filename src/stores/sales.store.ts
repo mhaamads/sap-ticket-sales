@@ -12,6 +12,8 @@ const OLD_CITY_CODES: Record<string, string> = {
   TUU: 'Tabuk',
 }
 
+type OldSale = Sale & { date?: string; pax?: number; paxRefunded?: number }
+
 export const useSalesStore = defineStore('sales', () => {
   const sales = useLocalStorage<Sale[]>('ticket-sales:sales-v1', [])
   // Earlier versions started with example entries; drop them, keep what the user added.
@@ -23,11 +25,15 @@ export const useSalesStore = defineStore('sales', () => {
         ? sale
         : { ...sale, country: DEFAULT_COUNTRY, city: OLD_CITY_CODES[sale.city] ?? sale.city },
     )
-  // Entries used to hold a single day.
-  if (sales.value.some((sale) => 'date' in sale))
-    sales.value = (sales.value as (Sale & { date?: string })[]).map(({ date, ...sale }) =>
-      date ? { ...sale, from: date, to: date } : sale,
-    )
+  // Entries used to hold a single day, and passengers where packages are now.
+  if (sales.value.some((sale) => 'date' in sale || 'pax' in sale))
+    sales.value = (sales.value as OldSale[]).map(({ date, pax, paxRefunded, ...sale }) => ({
+      ...sale,
+      from: date ?? sale.from,
+      to: date ?? sale.to,
+      packages: pax ?? sale.packages,
+      packagesRefunded: paxRefunded ?? sale.packagesRefunded,
+    }))
   const isFormOpen = ref(false)
   /** The entry open in the form; empty while adding a new one. */
   const editedSale = ref<Sale>()

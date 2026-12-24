@@ -1,6 +1,6 @@
-# Ticket sales
+# Sales Report
 
-Design-review prototype: a report of airline ticket sales and refunds by city, plus a popup to add numbers.
+Design-review prototype: a report of flight ticket and travel package sales and refunds by city, plus a popup to add numbers.
 There is no backend and no login. Records and filters live in your browser's localStorage.
 
 ```bash

@@ -1,8 +1,8 @@
 export type SaleNumbers = {
   tickets: number
   ticketsRefunded: number
-  pax: number
-  paxRefunded: number
+  packages: number
+  packagesRefunded: number
   /** USD, like `refunds`. Both are positive. */
   sales: number
   refunds: number

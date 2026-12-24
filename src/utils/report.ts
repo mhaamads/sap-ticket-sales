@@ -1,6 +1,6 @@
 import { LIST_FILTERS } from '@/constants/filter.constants'
 import type { ReportFilters, ReportRow, SortState, Totals } from '@/types/models/report.model'
-import type { Sale } from '@/types/models/sale.model'
+import type { Sale, SaleNumbers } from '@/types/models/sale.model'
 
 export const createDefaultFilters = (): ReportFilters => ({
   from: '',
@@ -40,13 +40,17 @@ export const sumSales = (sales: Sale[]): Totals => {
   return {
     tickets: sum('tickets'),
     ticketsRefunded: sum('ticketsRefunded'),
-    pax: sum('pax'),
-    paxRefunded: sum('paxRefunded'),
+    packages: sum('packages'),
+    packagesRefunded: sum('packagesRefunded'),
     sales: sum('sales'),
     refunds: sum('refunds'),
     net: sum('sales') - sum('refunds'),
   }
 }
+
+/** Everyone who still travels: a refunded ticket or package is no longer a passenger. */
+export const countPassengers = (totals: SaleNumbers) =>
+  totals.tickets - totals.ticketsRefunded + totals.packages - totals.packagesRefunded
 
 export const buildRows = (sales: Sale[]): ReportRow[] => {
   const groups = new Map<string, Sale[]>()

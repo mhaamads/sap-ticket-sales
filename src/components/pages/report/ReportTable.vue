@@ -2,7 +2,7 @@
   <div class="overflow-x-auto rounded-lg border">
     <table class="w-full border-collapse text-xs">
       <caption class="sr-only">
-        Ticket sales by city, amounts in USD
+        Sales by city, amounts in USD
       </caption>
       <thead class="border-b bg-background text-muted-foreground">
         <tr>
@@ -64,6 +64,15 @@
             {{ formatCell(store.totals, column) }}
           </td>
         </tr>
+        <tr class="h-14 border-t bg-background">
+          <th scope="row" class="px-3 text-start font-medium whitespace-nowrap">
+            Total passengers
+            <span class="block font-normal text-muted-foreground">(excluding refunds)</span>
+          </th>
+          <td :colspan="COLUMNS.length" class="px-3 text-start text-sm font-medium tabular-nums">
+            {{ countPassengers(store.totals).toLocaleString('en-US') }}
+          </td>
+        </tr>
       </tfoot>
     </table>
   </div>
@@ -75,7 +84,7 @@ import RowToggle from '@/components/pages/report/RowToggle.vue'
 import SortButton from '@/components/pages/report/SortButton.vue'
 import type { ReportRow, SortKey } from '@/types/models/report.model'
 import type { Sale } from '@/types/models/sale.model'
-import { sumSales } from '@/utils/report'
+import { countPassengers, sumSales } from '@/utils/report'
 
 defineProps<{ rows: ReportRow[] }>()
 

@@ -20,6 +20,12 @@
     <div class="rounded-2xl border px-4 py-3.5 md:col-span-full">
       <h2 class="mb-2 text-sm font-medium">Total</h2>
       <TotalsGrid :totals="store.totals" />
+      <p class="mt-3 flex flex-wrap items-center justify-between gap-x-4 border-t pt-3 text-sm">
+        Total passengers (excluding refunds)
+        <strong class="font-medium tabular-nums">
+          {{ countPassengers(store.totals).toLocaleString('en-US') }}
+        </strong>
+      </p>
     </div>
   </div>
 </template>
@@ -30,7 +36,7 @@ import RowToggle from '@/components/pages/report/RowToggle.vue'
 import TotalsGrid from '@/components/pages/report/TotalsGrid.vue'
 import type { ReportRow } from '@/types/models/report.model'
 import type { Sale } from '@/types/models/sale.model'
-import { sumSales } from '@/utils/report'
+import { countPassengers, sumSales } from '@/utils/report'
 
 defineProps<{ rows: ReportRow[] }>()
 

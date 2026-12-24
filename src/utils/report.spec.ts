@@ -4,6 +4,7 @@ import type { Sale } from '@/types/models/sale.model'
 import { getPeriodRange } from '@/utils/date'
 import {
   buildRows,
+  countPassengers,
   createDefaultFilters,
   filterSales,
   getCities,
@@ -20,8 +21,8 @@ const riyadh: Sale = {
   city: 'Riyadh',
   tickets: 5,
   ticketsRefunded: 1,
-  pax: 6,
-  paxRefunded: 2,
+  packages: 6,
+  packagesRefunded: 2,
   sales: 900,
   refunds: 150,
 }
@@ -40,8 +41,8 @@ describe('report', () => {
       entries: [riyadh, later],
       tickets: 10,
       ticketsRefunded: 2,
-      pax: 12,
-      paxRefunded: 4,
+      packages: 12,
+      packagesRefunded: 4,
       sales: 1800,
       refunds: 300,
       net: 1500,
@@ -91,6 +92,11 @@ describe('report', () => {
     expect(net).toBe(sumSales(sales).net)
   })
 
+  it('counts passengers from tickets and packages, without the refunded ones', () => {
+    // Riyadh: 5 - 1 tickets + 6 - 2 packages. Jeddah: 20 - 1 tickets + 6 - 2 packages.
+    expect(countPassengers(sumSales([riyadh, jeddah]))).toBe(8 + 23)
+  })
+
   it('handles last month across a year boundary', () => {
     expect(getPeriodRange('lastMonth', new Date(2027, 0, 15))).toEqual({
       from: '2026-12-01',
@@ -103,7 +109,7 @@ describe('sales form', () => {
   const form = { ...riyadh }
 
   it('accepts empty numbers, and a refund without a sale', () => {
-    expect(validateSale({ ...form, paxRefunded: '', sales: '', refunds: '' })).toEqual({})
+    expect(validateSale({ ...form, packagesRefunded: '', sales: '', refunds: '' })).toEqual({})
     expect(validateSale({ ...form, tickets: '', ticketsRefunded: 2 })).toEqual({})
   })
 
@@ -111,13 +117,26 @@ describe('sales form', () => {
     expect(Object.keys(validateSale({ ...form, from: '', to: '' }))).toEqual(['from'])
   })
 
-  it('rejects a missing city, no tickets, and bad numbers', () => {
+  it('accepts packages without tickets', () => {
+    expect(validateSale({ ...form, tickets: '', ticketsRefunded: '' })).toEqual({})
+  })
+
+  it('rejects a missing city, no numbers, and bad numbers', () => {
     expect(
-      Object.keys(validateSale({ ...form, city: '', tickets: 0, ticketsRefunded: '' })),
+      Object.keys(
+        validateSale({
+          ...form,
+          city: '',
+          tickets: 0,
+          ticketsRefunded: '',
+          packages: '',
+          packagesRefunded: 0,
+        }),
+      ),
     ).toEqual(['city', 'tickets'])
-    expect(Object.keys(validateSale({ ...form, tickets: 1.5, pax: -1, sales: -5 }))).toEqual([
+    expect(Object.keys(validateSale({ ...form, tickets: 1.5, packages: -1, sales: -5 }))).toEqual([
       'tickets',
-      'pax',
+      'packages',
       'sales',
     ])
   })

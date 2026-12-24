@@ -8,5 +8,5 @@ export const router = createRouter({
 })
 
 router.afterEach((to) => {
-  document.title = `${to.meta.title} | Ticket sales`
+  document.title = `${to.meta.title} | Moonline`
 })

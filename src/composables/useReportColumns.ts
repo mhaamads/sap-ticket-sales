@@ -6,10 +6,10 @@ type Column = { key: keyof Totals; label: string; isPrice?: boolean }
 const HIDDEN_PRICE = '••••'
 
 const COLUMNS: Column[] = [
-  { key: 'tickets', label: 'Tickets sold' },
-  { key: 'ticketsRefunded', label: 'Tickets refunded' },
-  { key: 'pax', label: 'Passengers' },
-  { key: 'paxRefunded', label: 'Passengers refunded' },
+  { key: 'tickets', label: 'Flight Ticket Sold' },
+  { key: 'ticketsRefunded', label: 'Flight Ticket Refunded' },
+  { key: 'packages', label: 'Travel Package Sold' },
+  { key: 'packagesRefunded', label: 'Travel Package Refunded' },
   { key: 'sales', label: 'Sales (USD)', isPrice: true },
   { key: 'refunds', label: 'Refunds (USD)', isPrice: true },
   { key: 'net', label: 'Net sales (USD)', isPrice: true },

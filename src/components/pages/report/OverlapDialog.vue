@@ -6,7 +6,7 @@
           {{ entry.city }} already has sales for some of these days
         </AlertDialogTitle>
         <AlertDialogDescription>
-          Choose what to do, so the same tickets are not counted twice.
+          Choose what to do, so the same sales are not counted twice.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <dl class="max-h-52 divide-y overflow-y-auto rounded-lg border px-3 text-sm">
@@ -14,7 +14,7 @@
           <dt class="text-xs text-muted-foreground">{{ row.label }}</dt>
           <dd class="flex flex-wrap justify-between gap-x-4">
             <span>{{ row.dates }}</span>
-            <span class="tabular-nums">{{ row.tickets }}</span>
+            <span class="tabular-nums">{{ row.counts }}</span>
           </dd>
         </div>
       </dl>
@@ -50,7 +50,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import type { Sale } from '@/types/models/sale.model'
+import type { Sale, SaleNumbers } from '@/types/models/sale.model'
 import { formatDateRange } from '@/utils/date'
 import { sumSales } from '@/utils/report'
 
@@ -58,15 +58,19 @@ const { entry, overlaps } = defineProps<{ entry: Sale; overlaps: Sale[] }>()
 const emit = defineEmits<{ add: []; replace: [] }>()
 const isOpen = defineModel<boolean>({ default: false })
 
-const formatTickets = ({ tickets, ticketsRefunded }: Pick<Sale, 'tickets' | 'ticketsRefunded'>) =>
-  `${tickets.toLocaleString('en-US')} sold, ${ticketsRefunded.toLocaleString('en-US')} refunded`
+const formatCounts = ({ tickets, ticketsRefunded, packages, packagesRefunded }: SaleNumbers) =>
+  [
+    `${tickets.toLocaleString('en-US')} tickets`,
+    `${packages.toLocaleString('en-US')} packages`,
+    `${(ticketsRefunded + packagesRefunded).toLocaleString('en-US')} refunded`,
+  ].join(', ')
 
 const rows = computed(() =>
   [entry, ...overlaps].map((sale) => ({
     id: sale.id,
     label: sale.id === entry.id ? 'You are saving' : 'Already saved',
     dates: formatDateRange(sale.from, sale.to),
-    tickets: formatTickets(sale),
+    counts: formatCounts(sale),
   })),
 )
 const isSingle = computed(() => overlaps.length === 1)
@@ -74,7 +78,7 @@ const savedText = computed(() =>
   isSingle.value ? 'the whole saved entry' : `the ${overlaps.length} saved entries`,
 )
 const keepLabel = computed(() => (isSingle.value ? 'Keep both' : 'Keep all'))
-const totalText = computed(() => formatTickets(sumSales([entry, ...overlaps])))
+const totalText = computed(() => formatCounts(sumSales([entry, ...overlaps])))
 
 const handleAddClick = () => emit('add')
 const handleReplaceClick = () => emit('replace')

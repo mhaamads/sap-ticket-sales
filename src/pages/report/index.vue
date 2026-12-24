@@ -1,7 +1,7 @@
 <template>
   <div class="p-3 print:p-0">
     <div class="mb-5 flex flex-wrap items-center gap-3 pt-1 lg:gap-5">
-      <h1 class="text-xl font-medium">Ticket sales</h1>
+      <h1 class="text-xl font-medium">Sales Report</h1>
       <Button
         type="button"
         variant="outline"

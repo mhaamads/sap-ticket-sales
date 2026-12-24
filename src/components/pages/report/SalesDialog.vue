@@ -120,10 +120,10 @@ import type { Sale, SaleFormData, SaleNumbers } from '@/types/models/sale.model'
 import { filterSales } from '@/utils/report'
 
 const INPUTS: { key: keyof SaleNumbers; label: string; isPrice?: boolean }[] = [
-  { key: 'tickets', label: 'Tickets sold' },
-  { key: 'ticketsRefunded', label: 'Tickets refunded' },
-  { key: 'pax', label: 'Passengers' },
-  { key: 'paxRefunded', label: 'Passengers refunded' },
+  { key: 'tickets', label: 'Flight Ticket Sold' },
+  { key: 'ticketsRefunded', label: 'Flight Ticket Refunded' },
+  { key: 'packages', label: 'Travel Package Sold' },
+  { key: 'packagesRefunded', label: 'Travel Package Refunded' },
   { key: 'sales', label: 'Sales (USD)', isPrice: true },
   { key: 'refunds', label: 'Refunds (USD)', isPrice: true },
 ]
@@ -134,8 +134,8 @@ const createForm = (): SaleFormData => ({
   city: '',
   tickets: '',
   ticketsRefunded: '',
-  pax: '',
-  paxRefunded: '',
+  packages: '',
+  packagesRefunded: '',
   sales: '',
   refunds: '',
 })
@@ -157,8 +157,18 @@ const cityError = computed(() =>
 )
 
 const createSale = (): Sale => {
-  const { from, to, country, city, tickets, ticketsRefunded, pax, paxRefunded, sales, refunds } =
-    form.value
+  const {
+    from,
+    to,
+    country,
+    city,
+    tickets,
+    ticketsRefunded,
+    packages,
+    packagesRefunded,
+    sales,
+    refunds,
+  } = form.value
   return {
     id: store.editedSale?.id ?? crypto.randomUUID(),
     from,
@@ -167,8 +177,8 @@ const createSale = (): Sale => {
     city,
     tickets: Number(tickets),
     ticketsRefunded: Number(ticketsRefunded),
-    pax: Number(pax),
-    paxRefunded: Number(paxRefunded),
+    packages: Number(packages),
+    packagesRefunded: Number(packagesRefunded),
     sales: Number(sales),
     refunds: Number(refunds),
   }

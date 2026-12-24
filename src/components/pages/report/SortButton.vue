@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="flex w-full items-center gap-1 px-3 py-2 text-start text-xs xl:whitespace-nowrap text-muted-foreground -outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+    class="flex w-full items-center gap-1 px-3 py-2 text-start text-xs text-muted-foreground -outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
     :class="{ 'text-foreground': isActive }"
     @click="handleSortClick"
   >
