@@ -108,3 +108,23 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The date picker in the app's own colours, for both themes. */
+.date-range .dp--theme-light {
+  --dp-font-family: 'Poppins', sans-serif;
+  --dp-font-size: 0.875rem;
+  --dp-background-color: var(--popover);
+  --dp-text-color: var(--popover-foreground);
+  --dp-hover-color: var(--accent);
+  --dp-hover-text-color: var(--accent-foreground);
+  --dp-hover-icon-color: var(--accent-foreground);
+  --dp-icon-color: var(--muted-foreground);
+  --dp-secondary-color: var(--muted-foreground);
+  --dp-primary-color: #c44417;
+  --dp-primary-text-color: var(--primary-foreground);
+  --dp-border-color: var(--border);
+  --dp-menu-border-color: transparent;
+  --dp-range-between-dates-background-color: var(--accent);
+  --dp-range-between-dates-text-color: var(--accent-foreground);
+  --dp-range-between-border-color: var(--accent);
+}

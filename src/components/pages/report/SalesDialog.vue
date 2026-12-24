@@ -3,10 +3,25 @@
     <DialogContent class="max-h-dvh overflow-y-auto bg-card sm:max-w-lg">
       <DialogHeader>
         <DialogTitle class="text-lg font-medium">Add sales</DialogTitle>
-        <DialogDescription>Saved with today’s date.</DialogDescription>
+        <DialogDescription>Totals for one city over the dates you choose.</DialogDescription>
       </DialogHeader>
       <form ref="formRef" novalidate class="grid gap-5" @submit.prevent="handleSubmit">
         <div class="grid grid-cols-2 items-start gap-4 max-sm:[&_label]:text-xs">
+          <FormField
+            id="sale-dates"
+            class="col-span-2"
+            v-slot="{ id, describedby, isInvalid }"
+            label="Dates"
+            :error="errors.from"
+          >
+            <DateRangePicker
+              :id="id"
+              v-model:from="form.from"
+              v-model:to="form.to"
+              :describedby="describedby"
+              :is-invalid="isInvalid"
+            />
+          </FormField>
           <FormField
             id="sale-country"
             class="max-sm:col-span-2"
@@ -76,6 +91,7 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
 import FormField from '@/components/blocks/FormField.vue'
+import DateRangePicker from '@/components/inputs/DateRangePicker.vue'
 import OptionPicker from '@/components/inputs/OptionPicker.vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -91,7 +107,6 @@ import { COUNTRY_OPTIONS } from '@/constants/filter.constants'
 import { DEFAULT_COUNTRY } from '@/constants/sale.constants'
 import { type SaleErrors, validateSale } from '@/schemas/sale.schema'
 import type { SaleFormData, SaleNumbers } from '@/types/models/sale.model'
-import { toIsoDate } from '@/utils/date'
 
 const INPUTS: { key: keyof SaleNumbers; label: string; isPrice?: boolean }[] = [
   { key: 'tickets', label: 'Tickets sold' },
@@ -102,6 +117,8 @@ const INPUTS: { key: keyof SaleNumbers; label: string; isPrice?: boolean }[] = [
   { key: 'refunds', label: 'Refunds (USD)', isPrice: true },
 ]
 const createForm = (): SaleFormData => ({
+  from: '',
+  to: '',
   country: DEFAULT_COUNTRY,
   city: '',
   tickets: '',
@@ -131,11 +148,13 @@ const handleSubmit = async () => {
     formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
   }
-  const { country, city, tickets, ticketsRefunded, pax, paxRefunded, sales, refunds } = form.value
+  const { from, to, country, city, tickets, ticketsRefunded, pax, paxRefunded, sales, refunds } =
+    form.value
   const id = crypto.randomUUID()
   store.addSale({
     id,
-    date: toIsoDate(new Date()),
+    from,
+    to,
     country,
     city,
     tickets: Number(tickets),

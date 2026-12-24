@@ -14,16 +14,13 @@ export const useReportStore = defineStore('report', () => {
   const salesStore = useSalesStore()
 
   // ── State ──
-  const filters = useLocalStorage<ReportFilters>('ticket-sales:filters-v5', createDefaultFilters)
+  const filters = useLocalStorage<ReportFilters>('ticket-sales:filters-v6', createDefaultFilters)
   const showPrices = useLocalStorage('ticket-sales:show-prices', true)
   const sort = ref<SortState>({ key: 'tickets', isDescending: true })
   const search = ref('')
   const page = ref(1)
 
   // ── Computed ──
-  const isRangeInvalid = computed(
-    () => !!filters.value.from && !!filters.value.to && filters.value.from > filters.value.to,
-  )
   const matches = computed(() =>
     searchSales(filterSales(salesStore.sales, filters.value), search.value),
   )
@@ -91,7 +88,6 @@ export const useReportStore = defineStore('report', () => {
     page,
     currentPage,
     pagedRows,
-    isRangeInvalid,
     matches,
     rows,
     totals,

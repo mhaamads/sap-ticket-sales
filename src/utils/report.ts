@@ -1,10 +1,10 @@
 import { LIST_FILTERS } from '@/constants/filter.constants'
 import type { ReportFilters, ReportRow, SortState, Totals } from '@/types/models/report.model'
 import type { Sale } from '@/types/models/sale.model'
-import { getPeriodRange } from '@/utils/date'
 
 export const createDefaultFilters = (): ReportFilters => ({
-  ...getPeriodRange('last90'),
+  from: '',
+  to: '',
   countries: [],
   cities: [],
 })
@@ -12,8 +12,9 @@ export const createDefaultFilters = (): ReportFilters => ({
 export const filterSales = (sales: Sale[], filters: ReportFilters) => {
   const active = LIST_FILTERS.filter(({ key }) => filters[key].length > 0)
   return sales.filter((sale) => {
-    if (filters.from && sale.date < filters.from) return false
-    if (filters.to && sale.date > filters.to) return false
+    // An entry counts in full as soon as one of its days falls inside the filter.
+    if (filters.from && sale.to < filters.from) return false
+    if (filters.to && sale.from > filters.to) return false
     return active.every(({ key, getValue }) => filters[key].includes(getValue(sale)))
   })
 }

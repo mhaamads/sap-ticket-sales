@@ -19,6 +19,9 @@ export const formatDate = (iso: string) => {
   })
 }
 
+export const formatDateRange = (from: string, to: string) =>
+  from === to ? formatDate(from) : `${formatDate(from)} to ${formatDate(to)}`
+
 export const PERIOD_OPTIONS = [
   { value: 'thisMonth', label: 'This month' },
   { value: 'lastMonth', label: 'Last month' },

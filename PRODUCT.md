@@ -25,8 +25,8 @@ Replaces a dense legacy "Ticket Sold - Destination Wise Report" screen. Used at 
 
 ## Capabilities and Constraints
 - One page: the report with filters. Sales are added in a popup, not ticket by ticket.
-- An entry holds: country (Saudi Arabia by default), city (searchable, follows the country), tickets sold, tickets refunded, passengers, passengers refunded, sales and refunds in USD. It is saved with today's date.
-- Filters: date range, country (Saudi Arabia must be present) and city (the ones entered so far).
+- An entry holds: a date range (the days the numbers cover, since sales are added in bulk), country (Saudi Arabia by default), city (searchable, follows the country), tickets sold, tickets refunded, passengers, passengers refunded, sales and refunds in USD.
+- Filters: date range (an entry shows, in full, when any of its days fall inside it; all dates by default), country (Saudi Arabia must be present) and city (the ones entered so far).
 - Report columns: city, the six numbers above, and net sales, with a total. Prices can be hidden.
 - Design review only: no backend and no login. Data lives in the browser's localStorage. It starts empty; there is no sample data.
 - Currency: USD only.

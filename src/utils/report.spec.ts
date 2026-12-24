@@ -14,7 +14,8 @@ import {
 
 const riyadh: Sale = {
   id: 'a',
-  date: '2026-11-10',
+  from: '2026-11-10',
+  to: '2026-11-20',
   country: 'Saudi Arabia',
   city: 'Riyadh',
   tickets: 5,
@@ -24,7 +25,7 @@ const riyadh: Sale = {
   sales: 900,
   refunds: 150,
 }
-const later: Sale = { ...riyadh, id: 'b', date: '2026-12-01' }
+const later: Sale = { ...riyadh, id: 'b', from: '2026-12-01', to: '2026-12-31' }
 const jeddah: Sale = { ...riyadh, id: 'c', city: 'Jeddah', tickets: 20 }
 const filters = { ...createDefaultFilters(), from: '2026-11-01', to: '2026-11-30' }
 
@@ -51,6 +52,17 @@ describe('report', () => {
     expect(filterSales(all, filters)).toEqual([riyadh, jeddah])
     expect(filterSales(all, { ...filters, countries: ['Saudi Arabia'] })).toHaveLength(2)
     expect(filterSales(all, { ...filters, cities: ['Jeddah'] })).toEqual([jeddah])
+  })
+
+  it('shows an entry when any of its days fall inside the dates', () => {
+    const getCount = (from: string, to: string) =>
+      filterSales([riyadh], { ...createDefaultFilters(), from, to }).length
+    expect(getCount('2026-11-20', '2026-11-30')).toBe(1)
+    expect(getCount('2026-11-01', '2026-11-10')).toBe(1)
+    expect(getCount('2026-11-12', '2026-11-13')).toBe(1)
+    expect(getCount('2026-11-21', '2026-11-30')).toBe(0)
+    expect(getCount('2026-11-01', '2026-11-09')).toBe(0)
+    expect(getCount('', '')).toBe(1)
   })
 
   it('finds cities where every typed word matches', () => {
@@ -92,6 +104,10 @@ describe('sales form', () => {
   it('accepts empty numbers, and a refund without a sale', () => {
     expect(validateSale({ ...form, paxRefunded: '', sales: '', refunds: '' })).toEqual({})
     expect(validateSale({ ...form, tickets: '', ticketsRefunded: 2 })).toEqual({})
+  })
+
+  it('rejects missing dates', () => {
+    expect(Object.keys(validateSale({ ...form, from: '', to: '' }))).toEqual(['from'])
   })
 
   it('rejects a missing city, no tickets, and bad numbers', () => {

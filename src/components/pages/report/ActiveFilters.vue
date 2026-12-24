@@ -36,22 +36,17 @@
 import { X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import type { ListFilterKey } from '@/constants/filter.constants'
-import { formatDate } from '@/utils/date'
-import { createDefaultFilters } from '@/utils/report'
+import { formatDateRange } from '@/utils/date'
 
 const store = useReportStore()
 
 const dateText = computed(() => {
   const { from, to } = store.filters
-  return `${formatDate(from) || 'any'} to ${formatDate(to) || 'any'}`
+  return from ? formatDateRange(from, to) : 'all'
 })
-const isChanged = computed(() => {
-  const defaults = createDefaultFilters()
-  const { from, to } = store.filters
-  return (
-    store.chips.length > 0 || store.search !== '' || from !== defaults.from || to !== defaults.to
-  )
-})
+const isChanged = computed(
+  () => store.chips.length > 0 || store.search !== '' || store.filters.from !== '',
+)
 
 const handleRemoveClick = ({ key, value }: { key: ListFilterKey; value: string }) =>
   store.removeValue(key, value)

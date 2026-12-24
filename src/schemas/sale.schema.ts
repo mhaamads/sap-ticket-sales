@@ -8,6 +8,7 @@ const AMOUNT_KEYS = ['sales', 'refunds'] as const
 /** An empty number counts as 0. A refund can be for an earlier sale, so it may exceed the sold count. */
 export const validateSale = (form: SaleFormData): SaleErrors => {
   const errors: SaleErrors = {}
+  if (!form.from || !form.to) errors.from = 'Choose the dates these sales cover'
   if (!form.country) errors.country = 'Choose a country'
   if (!form.city) errors.city = 'Choose a city'
   if (!Number(form.tickets) && !Number(form.ticketsRefunded))

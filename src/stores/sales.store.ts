@@ -23,6 +23,11 @@ export const useSalesStore = defineStore('sales', () => {
         ? sale
         : { ...sale, country: DEFAULT_COUNTRY, city: OLD_CITY_CODES[sale.city] ?? sale.city },
     )
+  // Entries used to hold a single day.
+  if (sales.value.some((sale) => 'date' in sale))
+    sales.value = (sales.value as (Sale & { date?: string })[]).map(({ date, ...sale }) =>
+      date ? { ...sale, from: date, to: date } : sale,
+    )
   const isFormOpen = ref(false)
 
   const addSale = (sale: Sale) => {
