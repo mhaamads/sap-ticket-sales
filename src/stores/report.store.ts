@@ -19,6 +19,7 @@ export const useReportStore = defineStore('report', () => {
   const sort = ref<SortState>({ key: 'tickets', isDescending: true })
   const search = ref('')
   const page = ref(1)
+  const expandedKeys = ref<string[]>([])
 
   // ── Computed ──
   const matches = computed(() =>
@@ -59,6 +60,12 @@ export const useReportStore = defineStore('report', () => {
     sort.value = { key, isDescending: isSame ? !sort.value.isDescending : key !== 'label' }
   }
 
+  const toggleRow = (key: string) => {
+    expandedKeys.value = expandedKeys.value.includes(key)
+      ? expandedKeys.value.filter((item) => item !== key)
+      : [...expandedKeys.value, key]
+  }
+
   const togglePrices = () => {
     showPrices.value = !showPrices.value
   }
@@ -87,6 +94,7 @@ export const useReportStore = defineStore('report', () => {
     search,
     page,
     currentPage,
+    expandedKeys,
     pagedRows,
     matches,
     rows,
@@ -95,6 +103,7 @@ export const useReportStore = defineStore('report', () => {
     removeValue,
     resetFilters,
     setSort,
+    toggleRow,
     togglePrices,
   }
 })

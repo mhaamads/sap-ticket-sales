@@ -31,12 +31,13 @@ const filters = { ...createDefaultFilters(), from: '2026-11-01', to: '2026-11-30
 
 describe('report', () => {
   it('adds up entries of the same city into one row', () => {
-    const rows = buildRows([riyadh, later, jeddah])
+    const rows = buildRows([later, riyadh, jeddah])
     expect(rows).toHaveLength(2)
     expect(rows[0]).toEqual({
       key: 'Saudi Arabia/Riyadh',
       label: 'Riyadh',
       hint: 'Saudi Arabia',
+      entries: [riyadh, later],
       tickets: 10,
       ticketsRefunded: 2,
       pax: 12,

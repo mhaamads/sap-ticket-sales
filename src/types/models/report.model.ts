@@ -1,4 +1,4 @@
-import type { SaleNumbers } from '@/types/models/sale.model'
+import type { Sale, SaleNumbers } from '@/types/models/sale.model'
 
 export type ReportFilters = {
   from: string
@@ -13,6 +13,8 @@ export type ReportRow = Totals & {
   key: string
   label: string
   hint: string
+  /** What was added for this city, oldest first. */
+  entries: Sale[]
 }
 
 export type SortKey = 'label' | keyof Totals

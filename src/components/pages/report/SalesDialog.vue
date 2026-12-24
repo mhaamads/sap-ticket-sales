@@ -2,7 +2,7 @@
   <Dialog v-model:open="store.isFormOpen">
     <DialogContent class="max-h-dvh overflow-y-auto bg-card sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle class="text-lg font-medium">Add sales</DialogTitle>
+        <DialogTitle class="text-lg font-medium">{{ title }}</DialogTitle>
         <DialogDescription>Totals for one city over the dates you choose.</DialogDescription>
       </DialogHeader>
       <form ref="formRef" novalidate class="grid gap-5" @submit.prevent="handleSubmit">
@@ -34,6 +34,7 @@
               v-model="form.country"
               label="Country"
               :options="COUNTRY_OPTIONS"
+              @update:model-value="handleCountryUpdate"
               :describedby="describedby"
               :is-invalid="isInvalid"
             />
@@ -84,6 +85,14 @@
           <Button type="submit">Save</Button>
         </div>
       </form>
+      <OverlapDialog
+        v-if="entry"
+        v-model="isOverlapOpen"
+        :entry="entry"
+        :overlaps="overlaps"
+        @add="handleOverlapAdd"
+        @replace="handleOverlapReplace"
+      />
     </DialogContent>
   </Dialog>
 </template>
@@ -93,6 +102,7 @@ import { toast } from 'vue-sonner'
 import FormField from '@/components/blocks/FormField.vue'
 import DateRangePicker from '@/components/inputs/DateRangePicker.vue'
 import OptionPicker from '@/components/inputs/OptionPicker.vue'
+import OverlapDialog from '@/components/pages/report/OverlapDialog.vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -106,7 +116,8 @@ import { Input } from '@/components/ui/input'
 import { COUNTRY_OPTIONS } from '@/constants/filter.constants'
 import { DEFAULT_COUNTRY } from '@/constants/sale.constants'
 import { type SaleErrors, validateSale } from '@/schemas/sale.schema'
-import type { SaleFormData, SaleNumbers } from '@/types/models/sale.model'
+import type { Sale, SaleFormData, SaleNumbers } from '@/types/models/sale.model'
+import { filterSales } from '@/utils/report'
 
 const INPUTS: { key: keyof SaleNumbers; label: string; isPrice?: boolean }[] = [
   { key: 'tickets', label: 'Tickets sold' },
@@ -133,26 +144,23 @@ const store = useSalesStore()
 const reportStore = useReportStore()
 const form = ref(createForm())
 const isSubmitted = ref(false)
+const entry = ref<Sale>()
+const overlaps = ref<Sale[]>([])
+const isOverlapOpen = ref(false)
 const formRef = useTemplateRef<HTMLFormElement>('formRef')
 const { options: cityOptions, isFetching, hasFailed, retry } = useCities(() => form.value.country)
 
+const title = computed(() => (store.editedSale ? 'Edit sales' : 'Add sales'))
 const errors = computed<SaleErrors>(() => (isSubmitted.value ? validateSale(form.value) : {}))
 const cityError = computed(() =>
   hasFailed.value ? 'Cities did not load. Close this and try again.' : errors.value.city,
 )
 
-const handleSubmit = async () => {
-  isSubmitted.value = true
-  if (Object.keys(errors.value).length) {
-    await nextTick()
-    formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-    return
-  }
+const createSale = (): Sale => {
   const { from, to, country, city, tickets, ticketsRefunded, pax, paxRefunded, sales, refunds } =
     form.value
-  const id = crypto.randomUUID()
-  store.addSale({
-    id,
+  return {
+    id: store.editedSale?.id ?? crypto.randomUUID(),
     from,
     to,
     country,
@@ -163,29 +171,66 @@ const handleSubmit = async () => {
     paxRefunded: Number(paxRefunded),
     sales: Number(sales),
     refunds: Number(refunds),
-  })
+  }
+}
+
+/** Saves `sale` in place of the edited entry and of any entries it replaces; Undo brings them back. */
+const saveSale = (sale: Sale, overlapping: Sale[] = []) => {
+  const replaced = store.editedSale ? [store.editedSale, ...overlapping] : overlapping
+  replaced.forEach(({ id }) => store.deleteSale(id))
+  store.addSale(sale)
+  const handleUndo = () => {
+    store.deleteSale(sale.id)
+    replaced.forEach(store.addSale)
+  }
   // A new entry that the current filters hide would look like it was not saved.
-  if (!reportStore.matches.some((sale) => sale.id === id)) reportStore.resetFilters()
+  if (!reportStore.matches.some(({ id }) => id === sale.id)) reportStore.resetFilters()
   store.isFormOpen = false
-  toast.success(`${city} sales saved`, {
+  toast.success(`${sale.city} sales saved`, {
     duration: 8000,
-    action: { label: 'Undo', onClick: () => store.deleteSale(id) },
+    action: { label: 'Undo', onClick: handleUndo },
   })
+}
+
+/** Correcting only the numbers must not repeat a warning that was already answered. */
+const isPlaceAndDatesKept = (sale: Sale) =>
+  (['from', 'to', 'country', 'city'] as const).every((key) => sale[key] === store.editedSale?.[key])
+
+const handleCountryUpdate = () => {
+  form.value.city = ''
+}
+const handleSubmit = async () => {
+  isSubmitted.value = true
+  if (Object.keys(errors.value).length) {
+    await nextTick()
+    formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    return
+  }
+  const sale = createSale()
+  const { from, to, country, city } = sale
+  entry.value = sale
+  overlaps.value = isPlaceAndDatesKept(sale)
+    ? []
+    : filterSales(store.sales, { from, to, countries: [country], cities: [city] }).filter(
+        ({ id }) => id !== sale.id,
+      )
+  if (overlaps.value.length) isOverlapOpen.value = true
+  else saveSale(sale)
+}
+const handleOverlapAdd = () => {
+  if (entry.value) saveSale(entry.value)
+}
+const handleOverlapReplace = () => {
+  if (entry.value) saveSale(entry.value, overlaps.value)
 }
 
 watch(
   () => store.isFormOpen,
   (isOpen) => {
     if (!isOpen) return
-    form.value = createForm()
+    form.value = { ...createForm(), ...store.editedSale }
     isSubmitted.value = false
     if (hasFailed.value) retry()
-  },
-)
-watch(
-  () => form.value.country,
-  () => {
-    form.value.city = ''
   },
 )
 </script>

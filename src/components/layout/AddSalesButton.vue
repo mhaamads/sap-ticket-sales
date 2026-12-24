@@ -20,7 +20,5 @@ const { isExpanded = true } = defineProps<{ isExpanded?: boolean }>()
 
 const store = useSalesStore()
 
-const handleClick = () => {
-  store.isFormOpen = true
-}
+const handleClick = () => store.openForm()
 </script>

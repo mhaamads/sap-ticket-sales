@@ -85,6 +85,6 @@ const emptyState = computed(() =>
 const handlePricesClick = () => store.togglePrices()
 const handleEmptyClick = () => {
   if (hasSales.value) store.resetFilters()
-  else salesStore.isFormOpen = true
+  else salesStore.openForm()
 }
 </script>

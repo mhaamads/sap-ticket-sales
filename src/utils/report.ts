@@ -58,6 +58,7 @@ export const buildRows = (sales: Sale[]): ReportRow[] => {
     key,
     label: group[0]!.city,
     hint: group[0]!.country,
+    entries: [...group].sort((a, b) => a.from.localeCompare(b.from)),
     ...sumSales(group),
   }))
 }

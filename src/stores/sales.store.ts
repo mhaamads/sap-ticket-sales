@@ -29,6 +29,13 @@ export const useSalesStore = defineStore('sales', () => {
       date ? { ...sale, from: date, to: date } : sale,
     )
   const isFormOpen = ref(false)
+  /** The entry open in the form; empty while adding a new one. */
+  const editedSale = ref<Sale>()
+
+  const openForm = (sale?: Sale) => {
+    editedSale.value = sale
+    isFormOpen.value = true
+  }
 
   const addSale = (sale: Sale) => {
     sales.value.unshift(sale)
@@ -42,5 +49,5 @@ export const useSalesStore = defineStore('sales', () => {
     sales.value = []
   }
 
-  return { sales, isFormOpen, addSale, deleteSale, clearSales }
+  return { sales, isFormOpen, editedSale, openForm, addSale, deleteSale, clearSales }
 })
